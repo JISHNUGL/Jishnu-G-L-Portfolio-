@@ -1,135 +1,119 @@
-import React, { useRef } from 'react';
-import { timeline } from '../data/mockData';
-import { CheckCircle, Briefcase, GraduationCap } from 'lucide-react';
-import BlurText from './BlurText';
-import { motion, useInView } from 'framer-motion';
+import React, { useEffect, useState } from 'react';
+import { timeline as mockTimeline } from '../data/mockData';
+import { motion } from 'framer-motion';
+import config from '../config';
 
 const About = () => {
-  const textRef = useRef(null);
-  const isTextInView = useInView(textRef, { once: true, margin: "-100px" });
+    const [timeline, setTimeline] = useState([]);
 
-  return (
-    <section id="about" className="py-24 bg-white relative overflow-hidden">
-      {/* Subtle Background Pattern */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-gray-50 rounded-full blur-3xl -z-10 translate-x-1/2 -translate-y-1/2"></div>
+    useEffect(() => {
+        const fetchCareerData = async () => {
+            try {
+                const [expRes, eduRes] = await Promise.all([
+                    fetch(`${config.API_BASE_URL}/experience`),
+                    fetch(`${config.API_BASE_URL}/education`)
+                ]);
 
-      <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-16 items-start">
+                let combined = [];
+                if (expRes.ok) {
+                    const exps = await expRes.json();
+                    combined = [...combined, ...exps.map(e => ({ ...e, type: 'Experience' }))];
+                }
+                if (eduRes.ok) {
+                    const edus = await eduRes.json();
+                    combined = [...combined, ...edus.map(e => ({ ...e, type: 'Education' }))];
+                }
 
-          {/* Left: About Story (Span 7 cols) */}
-          <div className="lg:col-span-7">
-            <BlurText
-              text="Journey so far"
-              className="text-5xl md:text-6xl font-black text-gray-900 mb-8 tracking-tight"
-              delay={200}
-            />
+                if (combined.length > 0) {
+                    // Simple sort by year (assuming "2024 - Present" or "2024")
+                    combined.sort((a, b) => {
+                        const yearA = a.year.split(' ')[0];
+                        const yearB = b.year.split(' ')[0];
+                        return parseInt(yearB) - parseInt(yearA);
+                    });
+                    setTimeline(combined);
+                } else {
+                    setTimeline(mockTimeline);
+                }
+            } catch (error) {
+                console.error("Failed to fetch career path:", error);
+                setTimeline(mockTimeline);
+            }
+        };
+        fetchCareerData();
+    }, []);
 
-            <div ref={textRef} className="space-y-6 text-lg text-gray-600 leading-relaxed font-light">
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={isTextInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.2 }}
-              >
-                I'm a <strong className="text-gray-900 font-semibold under-line">Business Analyst</strong> with hands-on experience in <strong>IT Service Management (ITSM), CRM systems</strong>, and process automation. Currently at <span className="text-red-500 font-medium">Kambaa Incorporation</span>, I lead ITSM operations using Freshservice with a focus on SLA compliance and automated workflows.
-              </motion.p>
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={isTextInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.3 }}
-              >
-                My expertise spans across <strong>Freshservice, Freshdesk, Freshsales, HubSpot CRM</strong>, and automation tools like UiPath. I specialize in streamlining operations and driving efficiency through intelligent automation.
-              </motion.p>
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={isTextInView ? { opacity: 1, y: 0 } : {}}
-                transition={{ duration: 0.6, delay: 0.4 }}
-              >
-                Previously at <strong className="text-gray-900">NVIDIA (via Randstad)</strong>, I contributed to autonomous vehicle technology, gaining unique insights into AI/ML applications and high-precision data quality.
-              </motion.p>
-            </div>
+    return (
+        <section id="about" className="py-32 bg-transparent relative overflow-hidden">
+            <div className="max-w-7xl mx-auto px-6 lg:px-8">
 
-            {/* Education Cards */}
-            <div className="mt-12">
-              <div className="flex items-center gap-3 mb-6">
-                <GraduationCap className="text-red-500" size={28} />
-                <h3 className="text-2xl font-bold text-gray-900">Education</h3>
-              </div>
+                {/* Cinematic Split Layout */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-20 items-start">
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={isTextInView ? { opacity: 1, scale: 1 } : {}}
-                  transition={{ duration: 0.5, delay: 0.5 }}
-                  className="p-6 rounded-2xl bg-gray-50 border border-gray-100 hover:border-red-100 hover:shadow-md transition-all duration-300"
-                >
-                  <div className="lg:h-12 flex items-start justify-between mb-2">
-                    <span className="text-xs font-bold text-red-500 uppercase tracking-widest">Master's</span>
-                    <span className="text-xs font-medium text-gray-400">2022-2024</span>
-                  </div>
-                  <h4 className="font-bold text-gray-900 text-lg leading-snug mb-1">M.Sc. Computer Science</h4>
-                  <p className="text-sm text-gray-600">Sri Ramakrishna College of Arts & Science</p>
-                </motion.div>
-
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={isTextInView ? { opacity: 1, scale: 1 } : {}}
-                  transition={{ duration: 0.5, delay: 0.6 }}
-                  className="p-6 rounded-2xl bg-gray-50 border border-gray-100 hover:border-red-100 hover:shadow-md transition-all duration-300"
-                >
-                  <div className="lg:h-12 flex items-start justify-between mb-2">
-                    <span className="text-xs font-bold text-red-500 uppercase tracking-widest">Bachelor's</span>
-                    <span className="text-xs font-medium text-gray-400">2019-2022</span>
-                  </div>
-                  <h4 className="font-bold text-gray-900 text-lg leading-snug mb-1">B.C.A.</h4>
-                  <p className="text-sm text-gray-600">Sri Ramakrishna Mission Vidyalaya College</p>
-                </motion.div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Modern Timeline (Span 5 cols) */}
-          <div className="lg:col-span-5 relative mt-12 lg:mt-0">
-            <div className="sticky top-24">
-              <div className="flex items-center gap-3 mb-8">
-                <Briefcase className="text-red-500" size={28} />
-                <h3 className="text-2xl font-bold text-gray-900">Experience</h3>
-              </div>
-
-              <div className="relative border-l-2 border-gray-100 ml-3 space-y-10 pl-8 py-2">
-                {timeline.map((item, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, x: 20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ duration: 0.5, delay: index * 0.1 }}
-                    className="relative group"
-                  >
-                    {/* Timeline Node */}
-                    <span
-                      className="absolute -left-[41px] top-1 h-5 w-5 rounded-full border-4 border-white bg-gray-300 transition-colors duration-300 group-hover:bg-red-500 group-hover:scale-125 shadow-sm"
-                    ></span>
-
-                    <div className="flex flex-col">
-                      <span className="text-xs font-bold text-gray-400 mb-1">{item.year}</span>
-                      <h4 className="text-lg font-bold text-gray-900 group-hover:text-red-500 transition-colors">
-                        {item.role}
-                      </h4>
-                      <span className="text-sm font-medium text-gray-700 mb-2">{item.company}</span>
-                      <p className="text-sm text-gray-500 leading-relaxed max-w-sm">
-                        {item.achievement}
-                      </p>
+                    {/* Left: Huge Typography & Identity */}
+                    <div className="lg:col-span-5 lg:sticky lg:top-32 text-center lg:text-left pt-6">
+                        <motion.span
+                            initial={{ opacity: 0, x: -20 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            className="text-red-500 text-[10px] font-black uppercase tracking-[0.4em] mb-8 block"
+                        >
+                            Career Path
+                        </motion.span>
+                        <h2 className="fluid-text-7xl font-black text-gray-900 mb-10">
+                            Evolving <br /> <span className="text-gray-300">Through</span> <br /> Logic.
+                        </h2>
+                        <p className="text-lg md:text-xl text-gray-400 font-light leading-relaxed max-w-sm mx-auto lg:mx-0">
+                            From academic excellence in Computer Science to driving digital efficiency through advanced automation and data operations.
+                        </p>
                     </div>
-                  </motion.div>
-                ))}
-              </div>
-            </div>
-          </div>
 
-        </div>
-      </div>
-    </section>
-  );
+                    {/* Right: Modern Timeline */}
+                    <div className="lg:col-span-7 space-y-24">
+                        {timeline.map((item, index) => (
+                            <motion.div
+                                key={item.id || index}
+                                initial={{ opacity: 0, y: 30 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                transition={{ duration: 0.8, delay: index * 0.1 }}
+                                whileHover={{ x: 10 }}
+                                className="relative pl-12 border-l-2 border-gray-100 group transition-colors hover:border-red-500/30"
+                            >
+                                {/* Indicator */}
+                                <div className="absolute left-[-9px] top-0 w-[16px] h-[16px] rounded-full bg-white border-2 border-gray-200 group-hover:border-red-500 group-hover:bg-red-500 transition-all duration-500" />
+
+                                <div className="flex flex-col gap-4">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-red-500 text-[10px] font-black uppercase tracking-widest">{item.year}</span>
+                                        <span className="text-[9px] font-bold text-gray-300 uppercase tracking-widest px-2 py-0.5 bg-gray-50 rounded-md border border-gray-100">
+                                            {item.type || 'Experience'}
+                                        </span>
+                                    </div>
+                                    <div className="flex flex-col md:flex-row md:items-baseline justify-between gap-4">
+                                        <h3 className="text-3xl font-black text-gray-900 uppercase tracking-tighter group-hover:text-red-500 transition-colors">
+                                            {item.role || item.degree}
+                                        </h3>
+                                        <span className="text-gray-400 font-bold uppercase tracking-widest text-[10px]">
+                                            {item.company || item.institution}
+                                        </span>
+                                    </div>
+                                    <p className="text-lg text-gray-500 font-light max-w-xl leading-relaxed">
+                                        {item.achievement || item.description}
+                                    </p>
+                                </div>
+                            </motion.div>
+                        ))}
+                    </div>
+
+                </div>
+
+                {/* Floating Decorative Text */}
+                <div className="absolute top-1/2 -left-20 -translate-y-1/2 text-[15vw] font-black text-gray-900/5 rotate-90 pointer-events-none select-none uppercase">
+                    STORY
+                </div>
+            </div>
+        </section>
+    );
 };
 
 export default About;

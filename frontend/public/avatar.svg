@@ -1,0 +1,32 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <style>
+      .face { fill: #FFE4C4; }
+      .hair { fill: #8B4513; }
+      .hoodie { fill: #4FB0C6; }
+      .bg { fill: #FF8C00; }
+    </style>
+  </defs>
+
+  <!-- Background Circle for maximum clarity -->
+  <circle cx="256" cy="256" r="256" class="bg"/>
+  
+  <!-- Massive Face - zoomed in for favicon clarity -->
+  <circle cx="256" cy="270" r="180" class="face"/>
+  
+  <!-- Massive Hair -->
+  <path d="M76 240C76 120 156 40 256 40C356 40 436 120 436 240C400 180 340 150 256 160C170 150 110 180 76 240Z" class="hair"/>
+  <path d="M256 40C290 10 350 30 380 70" stroke="#8B4513" stroke-width="30" stroke-linecap="round"/>
+  
+  <!-- Large Eyes -->
+  <circle cx="180" cy="270" r="25" fill="#5D3A1A"/>
+  <circle cx="332" cy="270" r="25" fill="#5D3A1A"/>
+  <circle cx="185" cy="265" r="8" fill="white"/>
+  <circle cx="337" cy="265" r="8" fill="white"/>
+  
+  <!-- Bold Smile -->
+  <path d="M200 360C215 385 295 385 310 360" stroke="#5D3A1A" stroke-width="12" stroke-linecap="round"/>
+  
+  <!-- Teal Hoodie Rim -->
+  <path d="M100 480C130 440 382 440 412 480" stroke="#4FB0C6" stroke-width="60" stroke-linecap="round"/>
+</svg>

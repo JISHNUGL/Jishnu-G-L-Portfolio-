@@ -1,34 +1,27 @@
 import React from "react";
-import "./App.css";
-import Navbar from "./components/Navbar";
-import Hero from "./components/Hero";
-import MetricsStrip from "./components/MetricsStrip";
-import ClientStrip from "./components/ClientStrip";
-import ProjectGrid from "./components/ProjectGrid";
-import About from "./components/About";
-import Skills from "./components/Skills";
-import Certifications from "./components/Certifications";
-import Process from "./components/Process";
-import Contact from "./components/Contact";
-import Footer from "./components/Footer";
-
-import { Toaster } from "./components/ui/toaster";
+import { Routes, Route } from "react-router-dom";
+import Home from "./pages/Home";
+import Blog from "./pages/Blog";
+import BlogPostDetails from "./pages/BlogPostDetails";
+import AdminDashboard from "./pages/admin/AdminDashboard";
+import ProjectDetails from "./pages/ProjectDetails";
+import NotFound from "./pages/NotFound";
+import FluidBackground from "./components/FluidBackground";
+import CustomCursor from "./components/CustomCursor";
 
 function App() {
   return (
-    <div className="App">
-      <Navbar />
-      <Hero />
-      <MetricsStrip />
-      <About />
-      <ClientStrip />
-      <ProjectGrid />
-      <Skills />
-      <Certifications />
-      <Process />
-      <Contact />
-      <Footer />
-      <Toaster />
+    <div className="App overflow-x-hidden">
+      <FluidBackground />
+      <CustomCursor />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/blog" element={<Blog />} />
+        <Route path="/blog/:id" element={<BlogPostDetails />} />
+        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/project/:id" element={<ProjectDetails />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
     </div>
   );
 }

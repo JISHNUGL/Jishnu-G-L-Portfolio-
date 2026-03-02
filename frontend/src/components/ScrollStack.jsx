@@ -163,7 +163,9 @@ const ScrollStack = ({
         itemScale,
         itemStackDistance,
         baseScale,
-        calculateProgress
+        calculateProgress,
+        rotationAmount,
+        blurAmount
     ]);
 
     const handleScroll = useCallback((e) => {
@@ -251,21 +253,28 @@ const ScrollStack = ({
             }
         }
 
+        const currentAnimationFrame = animationFrameRef.current;
+        const currentLenis = lenisRef.current;
+        const currentCardsRef = cardsRef;
+        const currentLastTransformsRef = lastTransformsRef;
+        const currentStackCompletedRef = stackCompletedRef;
+        const currentIsUpdatingRef = isUpdatingRef;
+
         return () => {
             window.removeEventListener('resize', handleResize);
             if (resizeObserver) {
                 resizeObserver.disconnect();
             }
-            if (animationFrameRef.current) {
-                cancelAnimationFrame(animationFrameRef.current);
+            if (currentAnimationFrame) {
+                cancelAnimationFrame(currentAnimationFrame);
             }
-            if (lenisRef.current) {
-                lenisRef.current.destroy();
+            if (currentLenis) {
+                currentLenis.destroy();
             }
-            stackCompletedRef.current = false;
-            cardsRef.current = [];
-            lastTransformsRef.current.clear();
-            isUpdatingRef.current = false;
+            currentStackCompletedRef.current = false;
+            currentCardsRef.current = [];
+            currentLastTransformsRef.current.clear();
+            currentIsUpdatingRef.current = false;
         };
     }, [
         itemDistance,

@@ -1,0 +1,14 @@
+{
+    "name": "jishnu-portfolio-monorepo",
+    "version": "1.0.0",
+    "private": true,
+    "scripts": {
+        "install-all": "npm install --prefix frontend && pip install -r backend/requirements.txt",
+        "frontend": "npm start --prefix frontend",
+        "backend": "python backend/server.py",
+        "dev": "concurrently \"npm start --prefix frontend\" \"python backend/server.py\""
+    },
+    "devDependencies": {
+        "concurrently": "^8.2.2"
+    }
+}

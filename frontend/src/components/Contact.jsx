@@ -1,319 +1,179 @@
-import React, { useState, useRef } from 'react';
+import React, { useRef, useState } from 'react';
+import { Mail, Linkedin, Send, ArrowRight } from 'lucide-react';
 import { personalInfo } from '../data/mockData';
-import { Mail, Linkedin, Github, Send, Loader2 } from 'lucide-react';
-import { toast } from '../hooks/use-toast';
-import emailjs from '@emailjs/browser';
+import { motion } from 'framer-motion';
+import config from '../config';
 
 const Contact = () => {
-  const form = useRef();
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    company: '',
-    lookingFor: 'project',
-    message: ''
-  });
-
-  const handleChange = (e) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    setIsSubmitting(true);
-
-    const formDataToSubmit = { ...formData };
-    let backendSuccess = false;
-
-    try {
-      // 1. Try to save to backend (CSV + Google Sheets)
-      const backendUrl = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8000';
-      const backendResponse = await fetch(`${backendUrl}/api/contact`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formDataToSubmit),
-      });
-
-      if (backendResponse.ok) {
-        backendSuccess = true;
-        console.log('Successfully saved to backend (CSV/Google Sheets)');
-      } else {
-        console.warn('Backend save failed');
-      }
-    } catch (err) {
-      console.error('Backend connection error:', err);
-    }
-
-    // 2. EmailJS Configuration
-    const serviceId = process.env.REACT_APP_EMAILJS_SERVICE_ID || 'service_ekfqg77';
-    const templateId = process.env.REACT_APP_EMAILJS_TEMPLATE_ID;
-    const publicKey = process.env.REACT_APP_EMAILJS_PUBLIC_KEY;
-
-    // Check for placeholder values
-    const isPlaceholder = (val) => !val || val.includes('your_') || val.includes('place_holder');
-    const isEmailConfigured = !isPlaceholder(templateId) && !isPlaceholder(publicKey);
-
-    // If backend was successful, show success immediately
-    if (backendSuccess) {
-      toast({
-        title: "Successfully Submitted!",
-        description: "Your message has been updated in the records (Google Sheets/CSV).",
-        variant: "default",
-      });
-
-      setFormData({
+    const [formStatus, setFormStatus] = useState('idle'); // idle, sending, success, error
+    const [formData, setFormData] = useState({
         name: '',
         email: '',
+        message: '',
         company: '',
-        lookingFor: 'project',
-        message: ''
-      });
-    }
+        lookingFor: 'General Inquiry'
+    });
+    const formRef = useRef();
 
-    // Only attempt EmailJS if explicitly configured
-    if (isEmailConfigured) {
-      emailjs.sendForm(serviceId, templateId, form.current, {
-        publicKey: publicKey,
-      })
-        .then((result) => {
-          console.log('EmailJS Success:', result.text);
-          // If backend failed but email worked, show success now
-          if (!backendSuccess) {
-            toast({
-              title: "Message Sent!",
-              description: "Thank you for reaching out. I'll get back to you within 24 hours.",
-              variant: "default",
+    const handleChange = (e) => {
+        setFormData({ ...formData, [e.target.name]: e.target.value });
+    };
+
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+        setFormStatus('sending');
+
+        try {
+            const response = await fetch(`${config.API_BASE_URL}/contact`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(formData),
             });
-            setFormData({
-              name: '',
-              email: '',
-              company: '',
-              lookingFor: 'project',
-              message: ''
-            });
-          }
-        })
-        .catch((error) => {
-          console.error('EmailJS Error:', error);
-          if (!backendSuccess) {
-            toast({
-              title: "Submission Error",
-              description: "Could not save message. Please try again later.",
-              variant: "destructive",
-            });
-          }
-        });
-    } else if (!backendSuccess) {
-      // If both failed (or backend failed and email not configured)
-      toast({
-        title: "Configuration Error",
-        description: "Unable to save message. Please check connection.",
-        variant: "destructive",
-      });
-    }
 
-    setIsSubmitting(false);
-  };
+            if (response.ok) {
+                setFormStatus('success');
+                setFormData({ name: '', email: '', message: '', company: '', lookingFor: 'General Inquiry' });
+                setTimeout(() => setFormStatus('idle'), 3000);
+            } else {
+                setFormStatus('error');
+                setTimeout(() => setFormStatus('idle'), 3000);
+            }
+        } catch (error) {
+            console.error('Error submitting form:', error);
+            setFormStatus('error');
+            setTimeout(() => setFormStatus('idle'), 3000);
+        }
+    };
 
-  return (
-    <section id="contact" className="py-20 bg-white">
-      <div className="max-w-6xl mx-auto px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <h2 className="text-4xl md:text-5xl font-black text-gray-900 mb-4">
-            Let's Build Something Useful
-          </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Have a project in mind? Let's discuss how I can help streamline your operations.
-          </p>
-        </div>
+    return (
+        <section id="contact" className="py-32 bg-transparent relative overflow-hidden">
+            <div className="max-w-7xl mx-auto px-6 lg:px-8">
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-          {/* Left: Info */}
-          <div>
-            <div className="bg-gray-50 rounded-xl p-8 mb-6">
-              <h3 className="text-xl font-bold text-gray-900 mb-4">Quick Info</h3>
-              <div className="space-y-3 text-gray-700">
-                <div className="flex items-center">
-                  <span className="w-2 h-2 bg-green-500 rounded-full mr-3 animate-pulse"></span>
-                  <span className="font-semibold">Status:</span>
-                  <span className="ml-2">{personalInfo.availability}</span>
+                {/* Cinematic Split Layout */}
+                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
+
+                    {/* Left: Huge CTA */}
+                    <div className="lg:col-span-7 flex flex-col justify-center relative z-10">
+                        <motion.span
+                            initial={{ opacity: 0, x: -20 }}
+                            whileInView={{ opacity: 1, x: 0 }}
+                            className="text-red-500 text-[10px] font-black uppercase tracking-[0.4em] mb-8 block"
+                        >
+                            Inquiry
+                        </motion.span>
+                        <h2 className="fluid-text-8xl font-black text-gray-900 leading-[0.95] tracking-tighter relative z-10">
+                            Let's Build
+                            <span className="text-gray-500 block py-1 uppercase">Something</span>
+                            Useful.
+                        </h2>
+
+                        <div className="flex flex-col gap-8 mt-4">
+                            <a href={`mailto:${personalInfo.email}`} className="flex items-center gap-6 group">
+                                <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-red-500 transition-all duration-500">
+                                    <Mail className="text-gray-400 group-hover:text-white" size={24} />
+                                </div>
+                                <div>
+                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Direct Email</p>
+                                    <p className="text-xl font-black text-gray-900 uppercase tracking-tight">{personalInfo.email}</p>
+                                </div>
+                            </a>
+
+                            <a href={personalInfo.linkedin} target="_blank" rel="noreferrer" className="flex items-center gap-6 group">
+                                <div className="w-16 h-16 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-blue-600 transition-all duration-500">
+                                    <Linkedin className="text-gray-400 group-hover:text-white" size={24} />
+                                </div>
+                                <div>
+                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Digital Presence</p>
+                                    <p className="text-xl font-black text-gray-900 uppercase tracking-tight">Connect on LinkedIn</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+
+                    {/* Right: Premium Form Container */}
+                    <div className="lg:col-span-5">
+                        <div className="bg-white rounded-[3.5rem] p-12 md:p-20 border border-gray-100 shadow-[0_40px_80px_-20px_rgba(0,0,0,0.08)] relative overflow-hidden group">
+                            <form ref={formRef} onSubmit={handleSubmit} className="relative z-10 grid grid-cols-1 gap-12">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
+                                    <div className="flex flex-col gap-4">
+                                        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400 ml-1">Full Name</label>
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            value={formData.name}
+                                            onChange={handleChange}
+                                            required
+                                            placeholder="Jishnu G L"
+                                            className="bg-transparent border-b-2 border-gray-100 py-4 focus:outline-none focus:border-red-500 transition-all text-xl font-bold text-gray-900 placeholder:text-gray-200"
+                                        />
+                                    </div>
+                                    <div className="flex flex-col gap-4">
+                                        <label className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400 ml-1">Work Email</label>
+                                        <input
+                                            type="email"
+                                            name="email"
+                                            value={formData.email}
+                                            onChange={handleChange}
+                                            required
+                                            placeholder="hello@jishnu.tech"
+                                            className="bg-transparent border-b-2 border-gray-100 py-4 focus:outline-none focus:border-red-500 transition-all text-xl font-bold text-gray-900 placeholder:text-gray-200"
+                                        />
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-col gap-4">
+                                    <label className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-400 ml-1">Message</label>
+                                    <textarea
+                                        name="message"
+                                        value={formData.message}
+                                        onChange={handleChange}
+                                        rows="4"
+                                        required
+                                        placeholder="Describe the objective of your inquiry..."
+                                        className="bg-transparent border-b-2 border-gray-100 py-4 focus:outline-none focus:border-red-500 transition-all text-xl font-light text-gray-900 placeholder:text-gray-200 resize-none leading-relaxed"
+                                    />
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    disabled={formStatus !== 'idle'}
+                                    className={`w-full py-8 rounded-[2rem] flex items-center justify-center gap-6 text-xs font-black uppercase tracking-[0.4em] transition-all duration-700 ${formStatus === 'success'
+                                        ? 'bg-green-500 text-white'
+                                        : formStatus === 'error'
+                                            ? 'bg-red-700 text-white'
+                                            : formStatus === 'sending'
+                                                ? 'bg-gray-100 text-gray-400'
+                                                : 'bg-black text-white hover:bg-red-500 hover:scale-[1.02] shadow-2xl shadow-black/20 hover:shadow-red-500/40'
+                                        }`}
+                                >
+                                    {formStatus === 'success' ? 'Message Received' : formStatus === 'error' ? 'Transmission Failed' : formStatus === 'sending' ? 'Transmitting Data...' : (
+                                        <>
+                                            Execute Inquiry
+                                            <div className="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center">
+                                                <Send size={14} className="text-white" />
+                                            </div>
+                                        </>
+                                    )}
+                                </button>
+                            </form>
+
+                            {/* Abstract Background Decoration */}
+                            <div className="absolute top-[-20%] right-[-20%] w-60 h-60 bg-red-500/10 rounded-full blur-[100px] pointer-events-none group-hover:bg-red-500/20 transition-colors duration-1000" />
+                            <div className="absolute bottom-[-10%] left-[-10%] w-40 h-40 bg-gray-900/5 rounded-full blur-[80px] pointer-events-none" />
+                        </div>
+                    </div>
+
                 </div>
-                <div className="flex items-center">
-                  <span className="w-2 h-2 bg-red-500 rounded-full mr-3"></span>
-                  <span className="font-semibold">Response Time:</span>
-                  <span className="ml-2">Within 24 hours</span>
+
+                {/* Global Floating Text */}
+                <div className="absolute -bottom-20 -right-20 text-[20vw] font-black text-gray-900 opacity-[0.02] pointer-events-none select-none uppercase">
+                    CONTACT
                 </div>
-                <div className="flex items-center">
-                  <span className="w-2 h-2 bg-red-500 rounded-full mr-3"></span>
-                  <span className="font-semibold">Start Date:</span>
-                  <span className="ml-2">{personalInfo.startDate}</span>
-                </div>
-              </div>
             </div>
-
-            <div className="space-y-4">
-              <h3 className="text-lg font-bold text-gray-900 mb-4">Connect With Me</h3>
-
-              <a
-                href={`mailto:${personalInfo.email}`}
-                className="flex items-center space-x-3 p-4 bg-white border border-gray-200 rounded-lg hover:border-red-500 hover:shadow-lg transition-all duration-300 group"
-              >
-                <Mail className="text-gray-400 group-hover:text-red-500" size={24} />
-                <div>
-                  <div className="text-sm text-gray-500">Email</div>
-                  <div className="font-semibold text-gray-900 group-hover:text-red-500">{personalInfo.email}</div>
-                </div>
-              </a>
-
-              <a
-                href={personalInfo.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center space-x-3 p-4 bg-white border border-gray-200 rounded-lg hover:border-red-500 hover:shadow-lg transition-all duration-300 group"
-              >
-                <Linkedin className="text-gray-400 group-hover:text-red-500" size={24} />
-                <div>
-                  <div className="text-sm text-gray-500">LinkedIn</div>
-                  <div className="font-semibold text-gray-900 group-hover:text-red-500">Connect on LinkedIn</div>
-                </div>
-              </a>
-
-              {personalInfo.github !== '#' && (
-                <a
-                  href={personalInfo.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center space-x-3 p-4 bg-white border border-gray-200 rounded-lg hover:border-red-500 hover:shadow-lg transition-all duration-300 group"
-                >
-                  <Github className="text-gray-400 group-hover:text-red-500" size={24} />
-                  <div>
-                    <div className="text-sm text-gray-500">GitHub</div>
-                    <div className="font-semibold text-gray-900 group-hover:text-red-500">View my code</div>
-                  </div>
-                </a>
-              )}
-            </div>
-          </div>
-
-          {/* Right: Form */}
-          <div>
-            <form ref={form} onSubmit={handleSubmit} className="space-y-6">
-              <div style={{ animation: 'fadeInUp 0.5s ease-out forwards 0.1s', opacity: 0 }}>
-                <label htmlFor="name" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Your Name *
-                </label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  required
-                  value={formData.name}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent focus:bg-white transition-all duration-300"
-                  placeholder="John Doe"
-                />
-              </div>
-
-              <div style={{ animation: 'fadeInUp 0.5s ease-out forwards 0.2s', opacity: 0 }}>
-                <label htmlFor="email" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Email Address *
-                </label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  required
-                  value={formData.email}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent focus:bg-white transition-all duration-300"
-                  placeholder="john@company.com"
-                />
-              </div>
-
-              <div style={{ animation: 'fadeInUp 0.5s ease-out forwards 0.3s', opacity: 0 }}>
-                <label htmlFor="company" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Company / Role
-                </label>
-                <input
-                  type="text"
-                  id="company"
-                  name="company"
-                  value={formData.company}
-                  onChange={handleChange}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent focus:bg-white transition-all duration-300"
-                  placeholder="Acme Inc. / IT Manager"
-                />
-              </div>
-
-              <div style={{ animation: 'fadeInUp 0.5s ease-out forwards 0.4s', opacity: 0 }}>
-                <label htmlFor="lookingFor" className="block text-sm font-semibold text-gray-900 mb-2">
-                  What are you looking for? *
-                </label>
-                <div className="relative">
-                  <select
-                    id="lookingFor"
-                    name="lookingFor"
-                    required
-                    value={formData.lookingFor}
-                    onChange={handleChange}
-                    className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent focus:bg-white transition-all duration-300 appearance-none"
-                  >
-                    <option value="project">Project / Contract Work</option>
-                    <option value="fulltime">Full-time Opportunity</option>
-                    <option value="consultation">Consultation</option>
-                    <option value="other">Other</option>
-                  </select>
-                  <div className="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none text-gray-500">
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7"></path></svg>
-                  </div>
-                </div>
-              </div>
-
-              <div style={{ animation: 'fadeInUp 0.5s ease-out forwards 0.5s', opacity: 0 }}>
-                <label htmlFor="message" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Message *
-                </label>
-                <textarea
-                  id="message"
-                  name="message"
-                  required
-                  value={formData.message}
-                  onChange={handleChange}
-                  rows={5}
-                  className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent focus:bg-white transition-all duration-300 resize-none"
-                  placeholder="Tell me about your project or opportunity..."
-                ></textarea>
-              </div>
-
-              <div style={{ animation: 'fadeInUp 0.5s ease-out forwards 0.6s', opacity: 0 }}>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full inline-flex items-center justify-center px-8 py-4 bg-red-500 text-white font-semibold text-base rounded-full hover:bg-red-600 transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-lg hover:shadow-red-500/30 disabled:opacity-70 disabled:cursor-not-allowed"
-                >
-                  {isSubmitting ? (
-                    <>
-                      <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                      Sending...
-                    </>
-                  ) : (
-                    <>
-                      <Send size={20} className="mr-2" />
-                      Submit Content
-                    </>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
+        </section>
+    );
 };
 
 export default Contact;
