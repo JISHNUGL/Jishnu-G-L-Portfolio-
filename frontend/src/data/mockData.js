@@ -464,6 +464,114 @@ export const certifications = [
     image: "/images/certifications/google-cloud-gen-ai-beyond.png",
     status: "Completion Badge",
     category: "Badge"
+  },
+  {
+    id: "mon-1",
+    name: "Partner Implementation Consultant",
+    issuer: "monday.com partner academy",
+    year: "2026",
+    image: "/images/certifications/monday-crm-expert-partner.png",
+    status: "Certified",
+    category: "Professional"
+  },
+  {
+    id: "mon-2",
+    name: "Advanced Workflow Badge",
+    issuer: "monday.com",
+    year: "2026",
+    image: "/images/certifications/advanced-workflow-badge.png",
+    status: "Certified",
+    category: "Badge"
+  },
+  {
+    id: "mon-3",
+    name: "monday CRM official product training for implementer Partners",
+    issuer: "monday.com",
+    year: "2026",
+    image: "/images/certifications/monday-crm-official-partner.png",
+    status: "Certified",
+    category: "Professional"
+  },
+  {
+    id: "mon-4",
+    name: "monday.com work management badge",
+    issuer: "monday.com",
+    year: "2026",
+    image: "/images/certifications/monday-work-management-badge.png",
+    status: "Certified",
+    category: "Badge"
+  },
+  {
+    id: "mon-5",
+    name: "monday service Technical Certification",
+    issuer: "monday.com",
+    year: "2026",
+    image: "/images/certifications/monday-service-technical.png",
+    status: "Certified",
+    category: "Professional"
+  },
+  {
+    id: "mon-6",
+    name: "Service delivery foundations",
+    issuer: "monday.com",
+    year: "2026",
+    image: "/images/certifications/service-delivery-foundations.png",
+    status: "Certified",
+    category: "Professional"
+  },
+  {
+    id: "mon-7",
+    name: "Service delivery admin",
+    issuer: "monday.com",
+    year: "2026",
+    image: "/images/certifications/service-delivery-admin.png",
+    status: "Certified",
+    category: "Professional"
+  },
+  {
+    id: "mon-8",
+    name: "monday CRM Basic level product training",
+    issuer: "monday.com",
+    year: "2026",
+    image: "/images/certifications/monday-crm-basic.png",
+    status: "Certified",
+    category: "Professional"
+  },
+  {
+    id: "sagi-1",
+    name: "SuperAGI Certified Partner",
+    issuer: "SuperAGI",
+    year: "2026",
+    image: "/images/certifications/superagi-partner.jpg",
+    status: "Certified Partner",
+    category: "Professional"
+  },
+  {
+    id: "zoho-1",
+    name: "Zoho SalesIQ - Mastering Chatbot Creation",
+    issuer: "#LearningSimplified",
+    year: "2026",
+    image: "/images/certifications/zoho-salesiq-chatbot.jpg",
+    status: "Course Completion",
+    category: "Professional"
+  },
+  {
+    id: "zoho-2",
+    name: "Zoho Webinar",
+    issuer: "#LearningSimplified",
+    year: "2026",
+    image: "/images/certifications/zoho-webinar.jpg",
+    status: "Course Completion",
+    category: "Professional"
+  },
+  {
+    id: "zoho-3",
+    name: "Zoho SalesIQ Administrator",
+    issuer: "#LearningSimplified",
+    year: "2026",
+    image: "/images/certifications/zoho-salesiq-admin.jpg",
+    status: "Course Completion",
+    category: "Professional"
   }
 ];
 
